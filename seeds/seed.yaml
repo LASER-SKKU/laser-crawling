@@ -1,0 +1,299 @@
+# # 공통 템플릿 (앵커)
+# base_dept: &base_dept
+#   university: "Sungkyunkwan University"
+#   faculty_source:
+#     type: "board_list_detail" # 목록→상세 패턴 (필요 시 목록 없이 단일 상세면 바꿔도 됨)
+#     list:
+#       item_selector: "a.btn-more" # 교수 상세로 가는 링크(예: 카드형)
+#       link_attr: "href"
+#       base_url: "https://{dept-host}" # 런타임에 채우거나 각 학과에서 override
+#       pagination: { mode: "param", param: "page", start: 1, max_pages: 5 }
+
+#     # ✅ 상세 페이지의 공통 구조(학과가 달라도 동일)
+#     detail:
+#       scope_selectors: [".faculty-info-box"] # 공통 컨테이너
+#       fields:
+#         # 교수 이름: 공통 경로
+#         name:
+#           selectors:
+#             - "dl > dd > ul > li > span"
+#           postprocess: "normalize_space"
+#           # (선택) 괄호 속 영문명 제거 등
+#           regex_sub:
+#             - { pattern: "\\(.*?\\)", repl: "" }
+
+#         # 이메일: mailto 우선, 없으면 페이지 텍스트에서 정규식
+#         emails:
+#           selectors: ["dl > dd > ul > li.mail > a"]
+#           attr: "href" # mailto:주소
+#           attr_postprocess: "strip_mailto" # mailto: 제거
+#           # 혹시 텍스트만 있을 때 대비(선택)
+#           fallback:
+#             from: "scope_text"
+#             regex: "\\b[\\w.%+-]+@[\\w.-]+\\.[A-Za-z]{2,}\\b"
+
+#         # 2) 랩 홈페이지: div.lab-div 안의 a.profLabIcon
+#         homepage_url:
+#           selectors:
+#             [
+#               "dl > dd > ul > li > div.lab-div > a.profLabIcon",
+#               "dl > dd > ul > li > a",
+#             ]
+#           attr: "href"
+#           base_url: "https://{dept-host}" # 상대경로 가능성이 있으면 학과별로 override
+
+#         # 3) 연구 소개: 바로 아래 p 들
+#         research_area:
+#           selectors: ["dl > dd > p"] # 필요한 경우 뒤에 폴백 추가 가능
+#           collect_mode: "concat_all" # p가 여러 개면 모두 이어붙이기
+#           join_with: " "
+#           min_chars: 20
+#           postprocess: "normalize_space"
+#           keyword_rules:
+#             split_on: [",", ";", "/", "|", "·", "•", "ㆍ"]
+#             min_len: 2
+#             top_k: 8
+
+# 전역(선택): settings.py에 넣어도 무방
+university: "Sungkyunkwan University"
+
+# 공통 템플릿(앵커)
+base_dept: &base_dept
+  university: "Sungkyunkwan University"
+  faculty_source:
+    type: "board_list_detail"
+    list:
+      item_selector: "a.btn-more" # 상세로 가는 링크 선택자
+      link_attr: "href"
+      base_url: "https://{dept-host}"
+      # pagination: { mode: "param", param: "page", start: 1, max_pages: 5 }
+
+    # ✅ 상세 페이지의 공통 스코프만 남김(필드 규칙은 selectors.py에서 처리)
+    detail:
+      scope_selectors: [".faculty-info-box"]
+
+# 학과별로는 URL만 다르게
+departments:
+  #자연과학대학
+  - <<: *base_dept
+    name: "Biological Sciences"
+    faculty_source:
+      list:
+        url: "https://cscience.skku.edu/cscience/intro/faculty_bio.do"
+        base_url: "https://cscience.skku.edu/cscience"
+
+  - <<: *base_dept
+    name: "Math"
+    faculty_source:
+      list:
+        url: "https://cscience.skku.edu/cscience/intro/faculty_math.do"
+        base_url: "https://cscience.skku.edu/cscience"
+
+  - <<: *base_dept
+    name: "Chemistry"
+    faculty_source:
+      list:
+        url: "https://cscience.skku.edu/cscience/intro/faculty_chem.do"
+        base_url: "https://cscience.skku.edu/cscience"
+
+  - <<: *base_dept
+    name: "Physics"
+    faculty_source:
+      list:
+        url: "https://cscience.skku.edu/cscience/intro/faculty_physics.do"
+        base_url: "https://cscience.skku.edu/cscience"
+
+  #정보통신대학
+  - <<: *base_dept
+    name: "Electrical & Electronics Engineering"
+    faculty_source:
+      list:
+        url: "https://ice.skku.edu/ice/faculty_eee.do"
+        base_url: "https://ice.skku.edu/ice"
+
+  - <<: *base_dept
+    name: "Semiconductor Systems Engineering"
+    faculty_source:
+      list:
+        url: "https://ice.skku.edu/ice/faculty_semi.do"
+        base_url: "https://ice.skku.edu/ice"
+
+  - <<: *base_dept
+    name: "Materials Convergence Engineering" #소재부품융합공학과
+    faculty_source:
+      list:
+        url: "https://ice.skku.edu/ice/faculty_mcce.do"
+        base_url: "https://ice.skku.edu/ice"
+
+  - <<: *base_dept
+    name: "Semiconductor Convergence Engineering"
+    faculty_source:
+      list:
+        url: "https://ice.skku.edu/ice/faculty_sce.do"
+        base_url: "https://ice.skku.edu/ice"
+
+  #소프트웨어융합대학
+  - <<: *base_dept
+    name: "Software Engineering"
+    faculty_source:
+      list:
+        url: "https://sw.skku.edu/sw/faculty.do"
+        base_url: "https://sw.skku.edu/sw"
+
+  - <<: *base_dept
+    name: "Intelligent Software Engineering" #지능형 소프트웨어 학과
+    faculty_source:
+      list:
+        url: "https://sw.skku.edu/sw/faculty_intelli_sw.do"
+        base_url: "https://sw.skku.edu/sw"
+
+  - <<: *base_dept
+    name: "Global Convergence Division" #글로벌 융합학부
+    faculty_source:
+      list:
+        url: "https://sw.skku.edu/sw/faculty_global.do"
+        base_url: "https://sw.skku.edu/sw"
+
+  #공과대학
+  - <<: *base_dept
+    name: "Chemical Engineering"
+    faculty_source:
+      list:
+        url: "https://enc.skku.edu/enc/faculty_chemical.do"
+        base_url: "https://enc.skku.edu/enc"
+
+  - <<: *base_dept
+    name: "Advanced Material Engineering"
+    faculty_source:
+      list:
+        url: "https://enc.skku.edu/enc/faculty_materials.do"
+        base_url: "https://enc.skku.edu/enc"
+
+  - <<: *base_dept
+    name: "Mechanical Engineering"
+    faculty_source:
+      list:
+        url: "https://enc.skku.edu/enc/faculty_mechanical.do"
+        base_url: "https://enc.skku.edu/enc"
+
+  - <<: *base_dept
+    name: "Civil and Architectural Engineering"
+    faculty_source:
+      list:
+        url: "https://enc.skku.edu/enc/faculty_construction.do"
+        base_url: "https://enc.skku.edu/enc"
+
+  - <<: *base_dept
+    name: "Systems Management Engineering"
+    faculty_source:
+      list:
+        url: "https://enc.skku.edu/enc/faculty_system.do"
+        base_url: "https://enc.skku.edu/enc"
+
+  - <<: *base_dept
+    name: "Architecture"
+    faculty_source:
+      list:
+        url: "https://enc.skku.edu/enc/faculty_arch.do"
+        base_url: "https://enc.skku.edu/enc"
+
+  - <<: *base_dept
+    name: "Nano Engineering"
+    faculty_source:
+      list:
+        url: "https://enc.skku.edu/enc/faculty_nano.do"
+        base_url: "https://enc.skku.edu/enc"
+
+  - <<: *base_dept
+    name: "Quantum Information Engineering" #양자정보공학과
+    faculty_source:
+      list:
+        url: "https://enc.skku.edu/enc/faculty_quantum.do"
+        base_url: "https://enc.skku.edu/enc"
+
+  #생명공학대학
+  - <<: *base_dept
+    name: "Food Bioengineering"
+    faculty_source:
+      list:
+        url: "https://biotech.skku.edu/biotech/intro/faculty_food.do"
+        base_url: "https://biotech.skku.edu/biotech"
+
+  - <<: *base_dept
+    name: "Bio Mechatronics"
+    faculty_source:
+      list:
+        url: "https://biotech.skku.edu/biotech/intro/faculty_mech.do"
+        base_url: "https://biotech.skku.edu/biotech"
+
+  - <<: *base_dept
+    name: "Integrative Biotechnology"
+    faculty_source:
+      list:
+        url: "https://biotech.skku.edu/biotech/intro/faculty_genetic.do"
+        base_url: "https://biotech.skku.edu/biotech"
+
+  #스포츠과학대학
+  - <<: *base_dept
+    name: "Sports Science"
+    faculty_source:
+      list:
+        url: "https://sport.skku.edu/sports/intro/faculty.do"
+        base_url: "https://sport.skku.edu/sports"
+
+  #성균융합원
+  - <<: *base_dept
+    name: "Global Bio Medical Engineering"
+    faculty_source:
+      list:
+        url: "https://ics.skku.edu/ics/faculty_global.do"
+        base_url: "https://ics.skku.edu/ics"
+
+  - <<: *base_dept
+    name: "Energy Science"
+    faculty_source:
+      list:
+        url: "https://ics.skku.edu/ics/faculty_energy.do"
+        base_url: "https://ics.skku.edu/ics"
+
+  - <<: *base_dept
+    name: "Biophysics"
+    faculty_source:
+      list:
+        url: "https://ics.skku.edu/ics/faculty_bio.do"
+        base_url: "https://ics.skku.edu/ics"
+
+  - <<: *base_dept
+    name: "Intelligent Precision Healthcare Convergence" #지능형정밀헬스케어융합전공
+    faculty_source:
+      list:
+        url: "https://ics.skku.edu/ics/faculty_iph.do"
+        base_url: "https://ics.skku.edu/ics"
+
+  - <<: *base_dept
+    name: "Future Energy Engineering" #미래에너지공학과
+    faculty_source:
+      list:
+        url: "https://ics.skku.edu/ics/faculty_fueneg.do"
+        base_url: "https://ics.skku.edu/ics"
+
+  - <<: *base_dept
+    name: "Meta Bio Health"
+    faculty_source:
+      list:
+        url: "https://ics.skku.edu/ics/faculty_mebihie.do"
+        base_url: "https://ics.skku.edu/ics"
+
+  - <<: *base_dept
+    name: "Energy"
+    faculty_source:
+      list:
+        url: "https://ics.skku.edu/ics/faculty_energydep.do"
+        base_url: "https://ics.skku.edu/ics"
+
+  - <<: *base_dept
+    name: "AI Convergence" #응용AI융합학부
+    faculty_source:
+      list:
+        url: "https://ics.skku.edu/ics/faculty_aicon.do"
+        base_url: "https://ics.skku.edu/ics"

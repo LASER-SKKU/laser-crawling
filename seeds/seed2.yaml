@@ -1,0 +1,34 @@
+# 전역(선택): settings.py에 넣어도 무방
+university: "Sungkyunkwan University"
+
+# 공통 템플릿(앵커)
+base_dept: &base_dept
+  university: "Sungkyunkwan University"
+  faculty_source:
+    type: "board_list_detail"
+    list:
+      item_selector: "a.btn-more" # 상세로 가는 링크 선택자
+      link_attr: "href"
+      base_url: "https://{dept-host}"
+      # pagination: { mode: "param", param: "page", start: 1, max_pages: 5 }
+
+    # ✅ 상세 페이지의 공통 스코프만 남김(필드 규칙은 selectors.py에서 처리)
+    detail:
+      scope_selectors: [".faculty-info-box"]
+
+# 학과별로는 URL만 다르게
+departments:
+  #약학대학
+  - <<: *base_dept
+    name: "Pharmacy"
+    faculty_source:
+      list:
+        url: "https://pharm.skku.edu/intro/professor.php"
+        base_url: "https://pharm.skku.edu/"
+  #의과대학
+  - <<: *base_dept
+    name: "Medicine"
+    faculty_source:
+      list:
+        url: "https://www.skkumed.ac.kr/intro2_lab1.asp"
+        base_url: "https://www.skkumed.ac.kr/index.asp"

@@ -1,0 +1,19 @@
+# Environment
+*.env
+
+# json and jsonl
+*.json
+*.jsonl
+
+#data
+data/
+
+# runner
+*.csv
+augment_paper_url.py
+count_abstract_ratio.py
+count_abstract2.py
+count_professors.py
+
+crawler/fastapi-demo
+crawler/verify
