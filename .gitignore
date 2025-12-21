@@ -1,19 +1,23 @@
 # Environment
+.env
 *.env
 
 # json and jsonl
 *.json
 *.jsonl
 
-#data
+# data
 data/
 
-# runner
+# runner outputs
 *.csv
+
+# runner scripts (원하면 제외)
 augment_paper_url.py
 count_abstract_ratio.py
 count_abstract2.py
 count_professors.py
 
-crawler/fastapi-demo
-crawler/verify
+# folders to ignore
+crawler/fastapi-demo/
+crawler/verify/
